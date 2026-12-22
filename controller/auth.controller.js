@@ -25,13 +25,7 @@ const register = async (req, res) => {
         const html = await getOtpHtml(otp);
 
         const otpHash = crypto.createHash("sha256").update(otp).digest("hex");
-        const saveOtp = await otpModel.create({
-            userId: newUser._id,
-            email: newUser.email,
-            otpHash,
-            expiresAt: new Date(Date.now() + 5 * 60 * 1000)
-        });
-
+        const saveOtp = await otpModel.create({ userId: newUser._id, email: newUser.email, otpHash, expiresAt: new Date(Date.now() + 5 * 60 * 1000)});
         if (!saveOtp) return res.status(401).json({ success: false, message: 'Error while creating Otp', saveOtp });
 
         await sendEmail(email, "OTP Verification", html, `Your OTP code is ${otp}`);
@@ -74,7 +68,7 @@ const login = async (req, res) => {
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
-        console.log('login successfully');
+        console.log('user login successfully');
         return res.status(200).json({ success: true, message: 'User login successfully.', user: { name: user.name, email: user.email }, token: accessToken });
     } catch (error) {
         console.log('Error in login User', error);
@@ -135,7 +129,6 @@ const refreshToken = async (req, res) => {
         if (!session) return res.status(401).json({ success: false, message: 'Invalid refreshToken' });
 
         const accessToken = jwt.sign({ id: decoded.id, sessionId: session._id }, config.jwt_access_token_secret, { expiresIn: '15m' });
-
         const newRefreshToken = jwt.sign({ id: decoded.id }, config.jwt_refresh_token_secret, { expiresIn: '7d' });
         const newRefreshTokenHash = crypto.createHash("sha256").update(newRefreshToken).digest("hex");
 
